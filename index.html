@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Reading Analyzer: The Return to "Slow Leisure"</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .reading-font {
+            font-family: 'Merriweather', serif;
+        }
+        /* Hiệu ứng highlight dẫn chứng trong bài đọc */
+        .evidence-highlight {
+            background-color: #fef08a; /* yellow-200 */
+            border-bottom: 2px solid #eab308; /* yellow-500 */
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        .evidence-active {
+            background-color: #fde047 !important; /* yellow-300 */
+            box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.4);
+            animation: pulseHighlight 1.5s infinite;
+        }
+        @keyframes pulseHighlight {
+            0%, 100% { background-color: #fde047; }
+            50% { background-color: #fef9c3; }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Hiệu ứng từ vựng có thể tra cứu */
+        .en-text-container {
+            cursor: text;
+        }
+        #dictPopup {
+            animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(6px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- Header -->
+    <header class="bg-teal-900 text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-teal-500 text-xs font-bold px-2.5 py-0.5 rounded uppercase tracking-wider">IELTS Reading Practice</span>
+                    <span class="text-teal-200 text-sm">Song ngữ Anh - Việt & Phân tích Paraphrase</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-bold mt-1">THE RETURN TO "SLOW LEISURE"</h1>
+            </div>
+            
+            <!-- Toolbar Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="toggleVietBtn" onclick="toggleVietnamese()" class="px-3 py-1.5 bg-teal-700 hover:bg-teal-600 text-sm font-medium rounded-lg transition flex items-center gap-1.5 border border-teal-500">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path></svg>
+                    <span id="toggleVietText">Ẩn cột Tiếng Việt</span>
+                </button>
+                <button id="toggleHighlightBtn" onclick="toggleAllHighlights()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-semibold rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                    <span id="toggleHighlightText">Hiện tất cả dẫn chứng</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+        <!-- Section 1: Bilingual Reading Passage -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-100 border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                        Bài đọc song song Anh - Việt (Bilingual Passage)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Mẹo: <strong>Nhấn đúp (double-click)</strong> vào bất kỳ từ tiếng Anh nào để tra từ điển Anh - Việt, hoặc nhấn <strong>"Tìm dẫn chứng"</strong> bên dưới.</p>
+                </div>
+                <div class="flex items-center gap-4 text-xs font-medium text-slate-600">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-yellow-200 border border-yellow-500 inline-block"></span> Vùng chứa đáp án</span>
+                </div>
+            </div>
+
+            <!-- Column Headers (Desktop) -->
+            <div id="passageHeader" class="hidden md:grid md:grid-cols-2 bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                <div class="px-6 py-3 border-r border-slate-200 text-teal-900">🇬🇧 English Text (Văn bản gốc)</div>
+                <div class="px-6 py-3 text-emerald-900 viet-col">🇻🇳 Vietnamese Translation (Bản dịch sát nghĩa)</div>
+            </div>
+
+            <!-- Passage Content Container -->
+            <div id="passageContainer" class="divide-y divide-slate-200">
+                <!-- Paragraphs injected via JS -->
+            </div>
+        </section>
+
+        <!-- Section 2: Interactive Questions -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-200 pb-4 mb-6 gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                        Bài tập thực hành (Practice Questions)
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">Điền từ trực tiếp từ bài đọc vào ô trống, sau đó bấm <strong>Kiểm tra đáp án</strong>.</p>
+                </div>
+                <div id="scoreBadge" class="hidden px-4 py-2 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 font-bold text-sm">
+                    Điểm số: <span id="scoreValue" class="text-lg text-teal-600">0</span> / 10
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Questions 1-5 -->
+                <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                    <div class="mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-100 px-2 py-0.5 rounded">Sentence Completion</span>
+                        <h3 class="font-bold text-slate-900 text-base mt-1">Questions 1–5</h3>
+                        <p class="text-sm text-slate-600">Complete the sentences below. Choose <span class="font-bold text-rose-600">ONE WORD ONLY</span> from the passage for each answer.</p>
+                    </div>
+                    <div id="q1to5Container" class="space-y-4">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Questions 6-10 -->
+                <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                    <div class="mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-100 px-2 py-0.5 rounded">Summary Completion</span>
+                        <h3 class="font-bold text-slate-900 text-base mt-1">Questions 6–10</h3>
+                        <p class="text-sm text-slate-600">Complete the summary below. Choose <span class="font-bold text-rose-600">NO MORE THAN TWO WORDS</span> from the passage for each answer.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+                        <div id="q6to10Container" class="text-sm sm:text-base leading-loose text-slate-700">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                    <!-- Quick locate buttons for Q6-10 -->
+                    <div class="mt-4 pt-3 border-t border-slate-200">
+                        <p class="text-xs font-semibold text-slate-500 uppercase mb-2">Tra cứu nhanh dẫn chứng câu 6–10:</p>
+                        <div id="q6to10LocateBtns" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-center gap-4">
+                <button onclick="checkAnswers()" class="px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Kiểm tra đáp án (Check Answers)
+                </button>
+                <button onclick="showAllAnswers()" class="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    Xem toàn bộ đáp án
+                </button>
+                <button onclick="resetQuiz()" class="px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-xl transition flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Làm lại (Reset)
+                </button>
+            </div>
+        </section>
+
+        <!-- Section 3: Comprehensive Paraphrase & Explanation Table -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-slate-800 to-teal-950 text-white px-6 py-5">
+                <h2 class="text-xl font-bold flex items-center gap-2">
+                    <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    Bảng Tổng Hợp Paraphrase & Giải Thích Chi Tiết (Questions 1–10)
+                </h2>
+                <p class="text-slate-300 text-sm mt-1">Phân tích cách tác giả biến đổi từ vựng/cấu trúc giữa Câu hỏi và Bài đọc, cùng tư duy chọn từ chính xác.</p>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold uppercase text-slate-600 tracking-wider">
+                            <th class="py-3.5 px-4 w-16 text-center">Câu</th>
+                            <th class="py-3.5 px-4 w-36">Đáp án chuẩn</th>
+                            <th class="py-3.5 px-4 w-1/4">Cụm từ trong Câu hỏi<br><span class="font-normal text-slate-400 normal-case">(Keywords in Question)</span></th>
+                            <th class="py-3.5 px-4 w-1/4">Cụm từ Paraphrase trong Bài<br><span class="font-normal text-slate-400 normal-case">(Evidence in Passage)</span></th>
+                            <th class="py-3.5 px-4">Giải thích tư duy & Ngữ pháp<br><span class="font-normal text-slate-400 normal-case">(Why this word fits)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="paraphraseTableBody" class="divide-y divide-slate-200 text-sm">
+                        <!-- Rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-sm mt-12">
+        <p>Công cụ học tập IELTS Reading song ngữ & phân tích Paraphrase • Thiết kế tối ưu cho việc tự học và giảng dạy.</p>
+    </footer>
+
+    <!-- Custom Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2 text-sm font-medium">
+        <span id="toastMsg">Thông báo</span>
+    </div>
+
+    <!-- Floating English-Vietnamese Dictionary Popup -->
+    <div id="dictPopup" class="hidden fixed z-50 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-teal-200 overflow-hidden text-left">
+        <div class="bg-gradient-to-r from-teal-800 to-teal-900 text-white px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span id="dictWord" class="text-lg font-bold tracking-wide capitalize">word</span>
+                <span id="dictPhonetic" class="text-xs text-teal-200 font-mono">/wɜːd/</span>
+                <button onclick="speakWord()" title="Nghe phát âm" class="p-1.5 bg-teal-700 hover:bg-teal-600 rounded-full transition text-white">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                </button>
+            </div>
+            <button onclick="closeDictPopup()" class="text-teal-200 hover:text-white p-1 rounded-lg transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div id="dictContent" class="p-4 text-sm text-slate-700 max-h-72 overflow-y-auto space-y-2.5">
+            <!-- Nội dung từ điển được render qua JS -->
+        </div>
+    </div>
+
+    <script>
+        // 1. DỮ LIỆU BÀI ĐỌC SONG NGỮ (CÓ ĐÁNH DẤU VỊ TRÍ DẪN CHỨNG Q1 - Q10)
+        const passageData = [
+            {
+                id: "A",
+                enTitle: "Paragraph A",
+                viTitle: "Đoạn A",
+                enHtml: `In the modern world, digital technology connects people faster than ever before. However, this constant connection has created a problem: many young adults feel that their free time is being stolen by smartphones and social media. <span id="ev-1" class="evidence-span">Instead of feeling rested after a weekend, many citizens wake up on Monday morning feeling tired.</span> <span id="ev-6" class="evidence-span">In response to this digital fatigue, a new trend called "slow leisure" is becoming popular.</span> Rather than scrolling through screens, more and more people are choosing traditional, screen-free hobbies to reclaim their peace of mind.`,
+                viHtml: `Trong thế giới hiện đại, công nghệ kỹ thuật số kết nối con người nhanh hơn bao giờ hết. Tuy nhiên, sự kết nối liên tục này đã tạo ra một vấn đề: nhiều người trẻ cảm thấy thời gian rảnh của mình đang bị đánh cắp bởi điện thoại thông minh và mạng xã hội. <span class="evidence-span">Thay vì cảm thấy được nghỉ ngơi sau một cuối tuần, nhiều người dân thức dậy vào sáng thứ Hai với cảm giác mệt mỏi.</span> <span class="evidence-span">Để đáp lại sự mệt mỏi kỹ thuật số này, một xu hướng mới gọi là "giải trí chậm" (slow leisure) đang trở nên phổ biến.</span> Thay vì lướt màn hình, ngày càng có nhiều người lựa chọn các sở thích truyền thống, không màn hình để lấy lại sự bình yên trong tâm trí.`
+            },
+            {
+                id: "B",
+                enTitle: "Paragraph B",
+                viTitle: "Đoạn B",
+                enHtml: `One of the most popular areas of slow leisure is traditional crafting. Activities like pottery, knitting, and woodworking are seeing a huge increase in popularity among university students and young workers. <span id="ev-2" class="evidence-span">Experts explain that working with your hands requires deep focus, which acts as a form of meditation.</span> When a person is shaping clay or knitting a blanket, they cannot look at their phone. <span id="ev-3" class="evidence-span"><span id="ev-7" class="evidence-span">This temporary escape from digital notifications allows the brain to rest deeply and reduces anxiety levels significantly.</span></span>`,
+                viHtml: `Một trong những lĩnh vực phổ biến nhất của giải trí chậm là làm đồ thủ công truyền thống. Các hoạt động như làm gốm, đan len và làm mộc đang chứng kiến sự gia tăng mức độ phổ biến vượt bậc trong giới sinh viên đại học và người lao động trẻ. <span class="evidence-span">Các chuyên gia giải thích rằng việc làm việc bằng đôi tay đòi hỏi sự tập trung sâu độ, điều này đóng vai trò như một hình thức thiền định.</span> Khi một người đang nặn đất sét hoặc đan một chiếc chăn, họ không thể nhìn vào điện thoại của mình. <span class="evidence-span">Sự thoát ly tạm thời khỏi các thông báo kỹ thuật số này cho phép não bộ nghỉ ngơi sâu và làm giảm đáng kể mức độ lo âu.</span>`
+            },
+            {
+                id: "C",
+                enTitle: "Paragraph C",
+                viTitle: "Đoạn C",
+                enHtml: `<span id="ev-5" class="evidence-span">Another important part of this movement is the shift toward outdoor exploration without gadgets. "Off-grid camping" and forest walking have become favorite weekend activities for urban residents.</span> Participants intentionally leave their laptops at home and disconnect from their mobile phones. Spending time in nature without digital distractions helps individuals reconnect with the physical world. <span id="ev-8" class="evidence-span">Research shows that listening to natural sounds, such as birds or rain, helps lower stress hormones and improves a person's sleep quality.</span>`,
+                viHtml: `<span class="evidence-span">Một phần quan trọng khác của phong trào này là sự chuyển dịch hướng tới việc khám phá ngoài trời không có các thiết bị điện tử. "Cắm trại ngắt kết nối" và đi bộ trong rừng đã trở thành những hoạt động cuối tuần yêu thích của cư dân đô thị.</span> Những người tham gia cố tình để máy tính xách tay ở nhà và ngắt kết nối khỏi điện thoại di động. Dành thời gian hòa mình vào thiên nhiên mà không có sự xao nhãng kỹ thuật số giúp các cá nhân kết nối lại với thế giới thực. <span class="evidence-span">Nghiên cứu cho thấy việc lắng nghe những âm thanh tự nhiên, chẳng hạn như tiếng chim hót hay tiếng mưa, giúp giảm hormone căng thẳng và cải thiện chất lượng giấc ngủ của một người.</span>`
+            },
+            {
+                id: "D",
+                enTitle: "Paragraph D",
+                viTitle: "Đoạn D",
+                enHtml: `Furthermore, slow leisure is changing how people view cooking. In the past, busy schedules forced many families to rely on fast food or ready meals. Today, many young adults spend their Saturdays baking bread or preparing traditional dishes from scratch. <span id="ev-4" class="evidence-span">This process requires patience, as baking bread can take several hours. However, people find great satisfaction in waiting for the dough to rise and sharing the final meal with family members.</span> <span id="ev-9" class="evidence-span">It turns a basic daily chore into a meaningful social event.</span>`,
+                viHtml: `Hơn nữa, giải trí chậm đang thay đổi cách mọi người nhìn nhận về việc nấu nướng. Trước đây, lịch trình bận rộn buộc nhiều gia đình phải phụ thuộc vào thức ăn nhanh hoặc bữa ăn chế biến sẵn. Ngày nay, nhiều người trẻ dành ngày thứ Bảy để nướng bánh mì hoặc chuẩn bị các món ăn truyền thống từ đầu. <span class="evidence-span">Quá trình này đòi hỏi sự kiên nhẫn, vì nướng bánh mì có thể mất vài giờ. Tuy nhiên, mọi người tìm thấy sự hài lòng lớn lao khi chờ đợi bột nở và chia sẻ bữa ăn thành quả với các thành viên trong gia đình.</span> <span class="evidence-span">Nó biến một công việc vặt cơ bản hàng ngày thành một sự kiện xã hội đầy ý nghĩa.</span>`
+            },
+            {
+                id: "E",
+                enTitle: "Paragraph E",
+                viTitle: "Đoạn E",
+                enHtml: `<span id="ev-10" class="evidence-span">Ultimately, the slow leisure movement is not about rejecting technology completely. Instead, it is about finding a healthy balance in a fast-paced society.</span> By setting aside a few hours a week for screen-free pastimes, individuals can protect their mental health and improve their relationships. Choosing to slow down during our free time might be the best way to move forward successfully in a busy world.`,
+                viHtml: `<span class="evidence-span">Cuối cùng, phong trào giải trí chậm không phải là việc chối bỏ hoàn toàn công nghệ. Thay vào đó, nó là việc tìm kiếm một sự cân bằng lành mạnh trong một xã hội nhịp độ nhanh.</span> Bằng cách dành ra vài giờ mỗi tuần cho các thú vui tiêu khiển không màn hình, các cá nhân có thể bảo vệ sức khỏe tinh thần và cải thiện các mối quan hệ của mình. Lựa chọn sống chậm lại trong thời gian rảnh rỗi có thể là cách tốt nhất để tiến về phía trước một cách thành công trong một thế giới bận rộn.`
+            }
+        ];
+
+        // 2. DỮ LIỆU CÂU HỎI & PHÂN TÍCH PARAPHRASE CHI TIẾT
+        const questionsData = [
+            {
+                id: 1,
+                type: "sentence",
+                prefix: "1. Rather than feeling refreshed after two days off, many citizens start their week feeling",
+                suffix: ".",
+                answers: ["tired"],
+                displayAnswer: "tired",
+                qKeyword: "• Rather than feeling refreshed<br>• after two days off<br>• start their week feeling ___",
+                pEvidence: "• Instead of feeling rested<br>• after a weekend<br>• wake up on Monday morning feeling <strong>tired</strong>",
+                explanation: "<strong>Ngữ pháp:</strong> Sau động từ cảm giác <em>'feeling'</em> cần một tính từ chỉ trạng thái.<br><strong>Paraphrase:</strong> <em>Rather than feeling refreshed</em> = <em>Instead of feeling rested</em> (thay vì cảm thấy sảng khoái/được nghỉ ngơi); <em>after two days off</em> = <em>after a weekend</em> (sau cuối tuần); <em>start their week</em> = <em>wake up on Monday morning</em> (thức dậy sáng thứ Hai - bắt đầu tuần mới). Từ duy nhất phù hợp là <strong>tired</strong>."
+            },
+            {
+                id: 2,
+                type: "sentence",
+                prefix: "2. Working with your hands demands high concentration, which functions as a type of",
+                suffix: ".",
+                answers: ["meditation"],
+                displayAnswer: "meditation",
+                qKeyword: "• Working with your hands<br>• demands high concentration<br>• functions as a type of ___",
+                pEvidence: "• working with your hands<br>• requires deep focus<br>• acts as a form of <strong>meditation</strong>",
+                explanation: "<strong>Ngữ pháp:</strong> Sau cụm <em>'a type of'</em> cần một danh từ.<br><strong>Paraphrase:</strong> <em>demands high concentration</em> = <em>requires deep focus</em> (đòi hỏi sự tập trung cao độ); <em>functions as a type of</em> = <em>acts as a form of</em> (đóng vai trò như một hình thức của...). Từ cần điền là <strong>meditation</strong> (thiền định)."
+            },
+            {
+                id: 3,
+                type: "sentence",
+                prefix: "3. While engaged in craft activities, individuals experience brief freedom from digital",
+                suffix: ".",
+                answers: ["notifications"],
+                displayAnswer: "notifications",
+                qKeyword: "• While engaged in craft activities<br>• experience brief freedom from<br>• digital ___",
+                pEvidence: "• When a person is shaping clay or knitting a blanket...<br>• This temporary escape from<br>• digital <strong>notifications</strong>",
+                explanation: "<strong>Ngữ pháp:</strong> Sau tính từ <em>'digital'</em> cần một danh từ.<br><strong>Paraphrase:</strong> <em>While engaged in craft activities</em> = <em>When a person is shaping clay or knitting a blanket</em> (khi nặn đất sét/đan len); <em>brief freedom from</em> = <em>temporary escape from</em> (sự thoát ly tạm thời khỏi). Danh từ trong bài là <strong>notifications</strong> (thông báo)."
+            },
+            {
+                id: 4,
+                type: "sentence",
+                prefix: "4. Preparing bread from scratch requires patience, as people must wait for the",
+                suffix: "to rise.",
+                answers: ["dough"],
+                displayAnswer: "dough",
+                qKeyword: "• Preparing bread from scratch requires patience<br>• wait for the ___ to rise",
+                pEvidence: "• baking bread... This process requires patience<br>• waiting for the <strong>dough</strong> to rise",
+                explanation: "<strong>Ngữ pháp:</strong> Sau mạo từ <em>'the'</em> và trước động từ nguyên mẫu <em>'to rise'</em> cần một danh từ làm chủ ngữ.<br><strong>Paraphrase:</strong> Cấu trúc gần như giữ nguyên: <em>wait for the [noun] to rise</em> = <em>waiting for the <strong>dough</strong> to rise</em> (chờ bột nở)."
+            },
+            {
+                id: 5,
+                type: "sentence",
+                prefix: "5. Outdoor exploration that excludes",
+                suffix: "has become a preferred way for city dwellers to spend their weekends.",
+                answers: ["gadgets"],
+                displayAnswer: "gadgets",
+                qKeyword: "• Outdoor exploration that excludes ___<br>• preferred way for city dwellers to spend their weekends",
+                pEvidence: "• outdoor exploration without <strong>gadgets</strong><br>• favorite weekend activities for urban residents",
+                explanation: "<strong>Ngữ pháp:</strong> Sau ngoại động từ <em>'excludes'</em> (loại trừ/không bao gồm) cần một danh từ làm tân ngữ.<br><strong>Paraphrase:</strong> <em>excludes</em> = <em>without</em> (không có); <em>preferred way ... to spend their weekends</em> = <em>favorite weekend activities</em>; <em>city dwellers</em> = <em>urban residents</em> (cư dân đô thị). Từ cần điền là <strong>gadgets</strong> (thiết bị điện tử)."
+            },
+            {
+                id: 6,
+                type: "summary",
+                answers: ["digital fatigue"],
+                displayAnswer: "digital fatigue",
+                qKeyword: "• a movement called 'slow leisure' has emerged<br>• in response to widespread (6) ___",
+                pEvidence: "• In response to this <strong>digital fatigue</strong><br>• a new trend called 'slow leisure' is becoming popular",
+                explanation: "<strong>Giới hạn từ:</strong> Tối đa 2 từ (NO MORE THAN TWO WORDS).<br><strong>Ngữ pháp:</strong> Sau tính từ <em>'widespread'</em> (lan rộng) cần một cụm danh từ.<br><strong>Paraphrase:</strong> <em>a movement ... has emerged</em> = <em>a new trend ... is becoming popular</em>; giữ nguyên cụm <em>in response to</em> (để đáp lại). Cụm danh từ 2 từ cần điền là <strong>digital fatigue</strong> (sự mệt mỏi kỹ thuật số)."
+            },
+            {
+                id: 7,
+                type: "summary",
+                answers: ["anxiety", "anxiety levels"],
+                displayAnswer: "anxiety (hoặc anxiety levels)",
+                qKeyword: "• providing brief freedom from online interruptions<br>• lowering levels of (7) ___",
+                pEvidence: "• temporary escape from digital notifications<br>• reduces <strong>anxiety</strong> levels significantly",
+                explanation: "<strong>Ngữ pháp:</strong> Sau cụm <em>'levels of'</em> cần một danh từ không đếm được.<br><strong>Paraphrase:</strong> <em>online interruptions</em> = <em>digital notifications</em>; <em>lowering levels of ___</em> = <em>reduces <strong>anxiety</strong> levels</em> (giảm mức độ lo âu). Điền <strong>anxiety</strong> là chuẩn nhất về ngữ pháp."
+            },
+            {
+                id: 8,
+                type: "summary",
+                answers: ["natural sounds"],
+                displayAnswer: "natural sounds",
+                qKeyword: "• Exposure to (8) ___<br>• like birdsong or rainfall<br>• reduce stress and improve sleep",
+                pEvidence: "• listening to <strong>natural sounds</strong><br>• such as birds or rain<br>• lower stress hormones and improves a person's sleep quality",
+                explanation: "<strong>Giới hạn từ:</strong> Tối đa 2 từ.<br><strong>Ngữ pháp:</strong> Sau giới từ <em>'to'</em> (trong <em>Exposure to</em>) cần một cụm danh từ.<br><strong>Paraphrase:</strong> <em>Exposure to</em> = <em>listening to</em>; <em>like birdsong or rainfall</em> = <em>such as birds or rain</em>. Cụm danh từ 2 từ trong bài là <strong>natural sounds</strong> (âm thanh tự nhiên)."
+            },
+            {
+                id: 9,
+                type: "summary",
+                answers: ["social event"],
+                displayAnswer: "social event",
+                qKeyword: "• transforming what was once a routine chore<br>• into a meaningful (9) ___",
+                pEvidence: "• It turns a basic daily chore<br>• into a meaningful <strong>social event</strong>",
+                explanation: "<strong>Giới hạn từ:</strong> Tối đa 2 từ.<br><strong>Ngữ pháp:</strong> Sau mạo từ <em>'a'</em> và tính từ <em>'meaningful'</em> cần một cụm danh từ đếm được số ít.<br><strong>Paraphrase:</strong> <em>transforming ... into</em> = <em>turns ... into</em> (biến thành); <em>a routine chore</em> = <em>a basic daily chore</em> (công việc vặt hàng ngày). Cụm từ trong bài là <strong>social event</strong> (sự kiện xã hội)."
+            },
+            {
+                id: 10,
+                type: "summary",
+                answers: ["healthy balance", "balance"],
+                displayAnswer: "healthy balance",
+                qKeyword: "• not to abandon technology entirely<br>• achieve a (10) ___ between screen use and screen-free activities",
+                pEvidence: "• not about rejecting technology completely<br>• finding a <strong>healthy balance</strong> in a fast-paced society",
+                explanation: "<strong>Giới hạn từ:</strong> Tối đa 2 từ.<br><strong>Ngữ pháp:</strong> Sau mạo từ <em>'a'</em> cần một cụm danh từ số ít.<br><strong>Paraphrase:</strong> <em>abandon technology entirely</em> = <em>rejecting technology completely</em> (chối bỏ hoàn toàn công nghệ); <em>achieve a ___</em> = <em>finding a ___</em> (tìm kiếm/đạt được). Cụm từ 2 từ chính xác trong bài là <strong>healthy balance</strong> (sự cân bằng lành mạnh)."
+            }
+        ];
+
+        // 3. KHỞI TẠO GIAO DIỆN
+        document.addEventListener("DOMContentLoaded", () => {
+            renderPassage();
+            renderQuestions();
+            renderParaphraseTable();
+            initDictionaryFeature();
+        });
+
+        // Render 2 cột song song Anh - Việt
+        function renderPassage() {
+            const container = document.getElementById("passageContainer");
+            container.innerHTML = passageData.map(item => `
+                <div class="grid grid-cols-1 md:grid-cols-2 transition-colors hover:bg-slate-50/70">
+                    <!-- English Column -->
+                    <div class="p-6 md:border-r border-slate-200 reading-font en-text-container">
+                        <h3 class="font-sans font-bold text-teal-900 text-base mb-2">${item.enTitle}</h3>
+                        <p class="text-slate-700 text-[15px] leading-relaxed">${item.enHtml}</p>
+                    </div>
+                    <!-- Vietnamese Column -->
+                    <div class="p-6 bg-emerald-50/20 md:bg-transparent viet-col border-t md:border-t-0 border-dashed border-slate-200">
+                        <h3 class="font-bold text-emerald-800 text-base mb-2">${item.viTitle}</h3>
+                        <p class="text-slate-600 text-[15px] leading-relaxed">${item.viHtml}</p>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // Render Câu hỏi 1-5 và 6-10
+        function renderQuestions() {
+            // Render Q1 - Q5
+            const q1to5 = document.getElementById("q1to5Container");
+            q1to5.innerHTML = questionsData.slice(0, 5).map(q => `
+                <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm transition-all" id="q-card-${q.id}">
+                    <div class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                        <span>${q.prefix}</span>
+                        <input type="text" id="input-q${q.id}" autocomplete="off" placeholder="(${q.id})..." 
+                            class="mx-1 px-2.5 py-1 w-36 border-b-2 border-teal-500 bg-teal-50/50 text-teal-950 font-semibold rounded-t focus:outline-none focus:border-teal-700 focus:bg-white transition text-center">
+                        <span>${q.suffix}</span>
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-between">
+                        <span id="feedback-q${q.id}" class="text-xs font-bold"></span>
+                        <button onclick="locateEvidence(${q.id})" class="text-xs font-medium text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-md transition flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            Tìm dẫn chứng câu ${q.id}
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+
+            // Render Q6 - Q10 (Summary Completion)
+            const q6to10 = document.getElementById("q6to10Container");
+            q6to10.innerHTML = `
+                <p>
+                    In today's society, a movement called "slow leisure" has emerged in response to widespread 
+                    ${createInlineInput(6)}. 
+                    Many young adults are now taking up traditional crafts such as pottery and knitting because working with the hands demands full attention, providing brief freedom from online interruptions and lowering levels of 
+                    ${createInlineInput(7)}. 
+                    Others prefer spending time outdoors reconnecting with nature. Exposure to 
+                    ${createInlineInput(8)} 
+                    like birdsong or rainfall, has been found to reduce stress and improve sleep. In addition, many people now choose to prepare meals such as bread at home, transforming what was once a routine chore into a meaningful 
+                    ${createInlineInput(9)}. 
+                    Overall, the goal of this movement is not to abandon technology entirely, but to achieve a 
+                    ${createInlineInput(10)} 
+                    between screen use and screen-free activities.
+                </p>
+            `;
+
+            // Render Quick Locate Buttons for Q6 - Q10
+            const locateBtns = document.getElementById("q6to10LocateBtns");
+            locateBtns.innerHTML = [6, 7, 8, 9, 10].map(id => `
+                <button onclick="locateEvidence(${id})" class="text-xs font-medium text-teal-700 bg-white hover:bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-md transition flex items-center gap-1 shadow-xs">
+                    <span>🔍 Câu ${id}</span>
+                </button>
+            `).join("");
+        }
+
+        function createInlineInput(id) {
+            return `<span class="inline-flex items-center whitespace-nowrap">
+                <input type="text" id="input-q${id}" autocomplete="off" placeholder="(${id})..." 
+                    class="mx-1 px-2 py-0.5 w-36 sm:w-44 border-b-2 border-teal-500 bg-teal-50/50 text-teal-950 font-semibold rounded-t focus:outline-none focus:border-teal-700 focus:bg-white transition text-center text-sm">
+                <span id="feedback-q${id}" class="text-xs font-bold ml-0.5"></span>
+            </span>`;
+        }
+
+        // Render Bảng tổng hợp Paraphrase
+        function renderParaphraseTable() {
+            const tbody = document.getElementById("paraphraseTableBody");
+            tbody.innerHTML = questionsData.map(q => `
+                <tr class="hover:bg-slate-50 transition" id="table-row-${q.id}">
+                    <td class="py-4 px-4 text-center font-bold text-slate-700">
+                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-teal-100 text-teal-800 text-xs">${q.id}</span>
+                    </td>
+                    <td class="py-4 px-4">
+                        <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-900 font-bold text-xs border border-emerald-200">
+                            ${q.displayAnswer}
+                        </span>
+                        <button onclick="locateEvidence(${q.id})" class="mt-1.5 block text-[11px] text-teal-700 hover:underline font-medium">
+                            ↑ Xem trên bài đọc
+                        </button>
+                    </td>
+                    <td class="py-4 px-4 text-slate-600 leading-relaxed text-xs sm:text-sm">${q.qKeyword}</td>
+                    <td class="py-4 px-4 text-slate-800 bg-amber-50/40 leading-relaxed text-xs sm:text-sm">${q.pEvidence}</td>
+                    <td class="py-4 px-4 text-slate-700 leading-relaxed text-xs sm:text-sm">${q.explanation}</td>
+                </tr>
+            `).join("");
+        }
+
+        // 4. CÁC CHỨC NĂNG TƯƠNG TÁC
+        let isVietVisible = true;
+        function toggleVietnamese() {
+            isVietVisible = !isVietVisible;
+            const vietCols = document.querySelectorAll(".viet-col");
+            const passageHeader = document.getElementById("passageHeader");
+            const toggleText = document.getElementById("toggleVietText");
+
+            vietCols.forEach(col => {
+                col.style.display = isVietVisible ? "" : "none";
+            });
+
+            const rows = document.querySelectorAll("#passageContainer > div");
+            rows.forEach(row => {
+                if (isVietVisible) {
+                    row.classList.add("md:grid-cols-2");
+                    row.classList.remove("md:grid-cols-1");
+                } else {
+                    row.classList.remove("md:grid-cols-2");
+                    row.classList.add("md:grid-cols-1");
+                }
+            });
+
+            if (isVietVisible) {
+                passageHeader.classList.add("md:grid-cols-2");
+                passageHeader.classList.remove("md:grid-cols-1");
+                toggleText.textContent = "Ẩn cột Tiếng Việt";
+            } else {
+                passageHeader.classList.remove("md:grid-cols-2");
+                passageHeader.classList.add("md:grid-cols-1");
+                toggleText.textContent = "Hiện cột Tiếng Việt";
+            }
+        }
+
+        let allHighlighted = false;
+        function toggleAllHighlights() {
+            allHighlighted = !allHighlighted;
+            const spans = document.querySelectorAll(".evidence-span");
+            const btnText = document.getElementById("toggleHighlightText");
+
+            spans.forEach(span => {
+                if (allHighlighted) {
+                    span.classList.add("evidence-highlight");
+                } else {
+                    span.classList.remove("evidence-highlight", "evidence-active");
+                }
+            });
+
+            btnText.textContent = allHighlighted ? "Tắt tô sáng dẫn chứng" : "Hiện tất cả dẫn chứng";
+        }
+
+        // Cuộn tới và nhấp nháy dẫn chứng của từng câu hỏi
+        function locateEvidence(qId) {
+            document.querySelectorAll(".evidence-active").forEach(el => {
+                el.classList.remove("evidence-active");
+            });
+
+            const target = document.getElementById(`ev-${qId}`);
+            if (target) {
+                target.classList.add("evidence-highlight", "evidence-active");
+                target.scrollIntoView({ behavior: "smooth", block: "center" });
+                showToast(`Đã định vị dẫn chứng cho Câu ${qId} trên bài đọc!`);
+            }
+        }
+
+        // Chấm điểm bài làm
+        function checkAnswers() {
+            let score = 0;
+            questionsData.forEach(q => {
+                const input = document.getElementById(`input-q${q.id}`);
+                const feedback = document.getElementById(`feedback-q${q.id}`);
+                const userVal = input.value.trim().toLowerCase().replace(/\s+/g, " ");
+
+                const isCorrect = q.answers.includes(userVal);
+
+                input.classList.remove("border-teal-500", "border-emerald-500", "border-rose-500", "bg-emerald-50", "bg-rose-50");
+
+                if (isCorrect) {
+                    score++;
+                    input.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
+                    feedback.innerHTML = `<span class="text-emerald-600">✓ Đúng</span>`;
+                } else {
+                    input.classList.add("border-rose-500", "bg-rose-50", "text-rose-900");
+                    feedback.innerHTML = `<span class="text-rose-600">✗ Sai (Đáp án: ${q.answers[0]})</span>`;
+                }
+            });
+
+            const scoreBadge = document.getElementById("scoreBadge");
+            const scoreValue = document.getElementById("scoreValue");
+            scoreValue.textContent = score;
+            scoreBadge.classList.remove("hidden");
+            showToast(`Bạn đã trả lời đúng ${score}/10 câu!`);
+        }
+
+        // Hiển thị toàn bộ đáp án
+        function showAllAnswers() {
+            questionsData.forEach(q => {
+                const input = document.getElementById(`input-q${q.id}`);
+                const feedback = document.getElementById(`feedback-q${q.id}`);
+                input.value = q.answers[0];
+                input.classList.remove("border-teal-500", "border-rose-500", "bg-rose-50");
+                input.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
+                feedback.innerHTML = `<span class="text-emerald-600">✓</span>`;
+            });
+            showToast("Đã điền toàn bộ đáp án chuẩn!");
+        }
+
+        // Làm lại từ đầu
+        function resetQuiz() {
+            questionsData.forEach(q => {
+                const input = document.getElementById(`input-q${q.id}`);
+                const feedback = document.getElementById(`feedback-q${q.id}`);
+                input.value = "";
+                input.classList.remove("border-emerald-500", "border-rose-500", "bg-emerald-50", "bg-rose-50", "text-emerald-900", "text-rose-900");
+                input.classList.add("border-teal-500", "bg-teal-50/50");
+                feedback.innerHTML = "";
+            });
+            document.getElementById("scoreBadge").classList.add("hidden");
+            showToast("Đã xóa toàn bộ câu trả lời để làm lại.");
+        }
+
+        // Hiển thị thông báo góc màn hình
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            const toastMsg = document.getElementById("toastMsg");
+            toastMsg.textContent = message;
+            toast.classList.remove("translate-y-20", "opacity-0");
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 3000);
+        }
+
+        // 5. TÍNH NĂNG TRA TỪ ĐIỂN ANH - VIỆT KHI NHẤN ĐÚP (DOUBLE-CLICK)
+        // Kho từ điển chuyên sâu theo ngữ cảnh bài đọc IELTS
+        const localIeltsDict = {
+            "fatigue": { phonetic: "/fəˈtiːɡ/", pos: "danh từ (n)", meaning: "sự mệt mỏi, sự kiệt sức (về thể chất hoặc tinh thần)", example: "Digital fatigue is caused by excessive screen time." },
+            "reclaim": { phonetic: "/rɪˈkleɪm/", pos: "động từ (v)", meaning: "lấy lại, giành lại (những gì đã mất)", example: "People choose screen-free hobbies to reclaim their peace of mind." },
+            "crafting": { phonetic: "/ˈkrɑːftɪŋ/", pos: "danh từ (n)", meaning: "nghề thủ công, việc làm đồ thủ công", example: "Traditional crafting includes pottery and knitting." },
+            "pottery": { phonetic: "/ˈpɒtəri/", pos: "danh từ (n)", meaning: "nghề làm gốm, đồ gốm", example: "Pottery requires patience and working with clay." },
+            "knitting": { phonetic: "/ˈnɪtɪŋ/", pos: "danh từ (n)", meaning: "việc đan len", example: "Knitting a blanket helps calm the mind." },
+            "woodworking": { phonetic: "/ˈwʊdwɜːkɪŋ/", pos: "danh từ (n)", meaning: "nghề mộc, việc chế tác đồ gỗ", example: "Woodworking is gaining popularity among young adults." },
+            "meditation": { phonetic: "/ˌmedɪˈteɪʃn/", pos: "danh từ (n)", meaning: "sự thiền định, sự trầm tư", example: "Working with your hands acts as a form of meditation." },
+            "clay": { phonetic: "/kleɪ/", pos: "danh từ (n)", meaning: "đất sét", example: "Shaping clay requires deep focus." },
+            "notifications": { phonetic: "/ˌnəʊtɪfɪˈkeɪʃnz/", pos: "danh từ số nhiều (n)", meaning: "các thông báo (trên điện thoại, ứng dụng)", example: "Escaping digital notifications allows the brain to rest." },
+            "anxiety": { phonetic: "/æŋˈzaɪəti/", pos: "danh từ (n)", meaning: "sự lo âu, nỗi bất an", example: "Screen-free hobbies reduce anxiety levels significantly." },
+            "significantly": { phonetic: "/sɪɡˈnɪfɪkəntli/", pos: "trạng từ (adv)", meaning: "một cách đáng kể, rõ rệt", example: "Stress dropped significantly after the weekend." },
+            "gadgets": { phonetic: "/ˈɡædʒɪts/", pos: "danh từ số nhiều (n)", meaning: "các thiết bị điện tử thông minh, đồ dùng công nghệ", example: "Outdoor exploration without gadgets is refreshing." },
+            "off-grid": { phonetic: "/ˌɒf ˈɡrɪd/", pos: "tính từ (adj)", meaning: "tách biệt khỏi mạng lưới điện/internet, ngắt kết nối", example: "Off-grid camping is popular among urban residents." },
+            "urban": { phonetic: "/ˈɜːbən/", pos: "tính từ (adj)", meaning: "thuộc về đô thị, thành thị", example: "Urban residents often seek quiet nature on weekends." },
+            "residents": { phonetic: "/ˈrezɪdənts/", pos: "danh từ số nhiều (n)", meaning: "cư dân, người dân sinh sống", example: "City residents enjoy forest walking." },
+            "intentionally": { phonetic: "/ɪnˈtenʃənəli/", pos: "trạng từ (adv)", meaning: "một cách cố ý, có chủ đích", example: "Participants intentionally leave their laptops at home." },
+            "distractions": { phonetic: "/dɪˈstrækʃnz/", pos: "danh từ số nhiều (n)", meaning: "những thứ gây xao nhãng, mất tập trung", example: "Nature helps us escape digital distractions." },
+            "hormones": { phonetic: "/ˈhɔːməʊnz/", pos: "danh từ số nhiều (n)", meaning: "nội tiết tố, hoóc-môn", example: "Natural sounds help lower stress hormones." },
+            "scratch": { phonetic: "/skrætʃ/", pos: "danh từ (n)", meaning: "từ đầu, từ nguyên liệu thô (cụm: from scratch)", example: "They enjoy preparing traditional dishes from scratch." },
+            "patience": { phonetic: "/ˈpeɪʃns/", pos: "danh từ (n)", meaning: "sự kiên nhẫn, nhẫn nại", example: "Baking bread from scratch requires patience." },
+            "dough": { phonetic: "/dəʊ/", pos: "danh từ (n)", meaning: "bột nhào (để làm bánh mì)", example: "People wait for the dough to rise." },
+            "chore": { phonetic: "/tʃɔː(r)/", pos: "danh từ (n)", meaning: "công việc vặt hàng ngày, việc nhà", example: "Cooking turns from a daily chore into a social event." },
+            "ultimately": { phonetic: "/ˈʌltɪmətli/", pos: "trạng từ (adv)", meaning: "cuối cùng thì, xét về lâu dài", example: "Ultimately, slow leisure is about balance." },
+            "rejecting": { phonetic: "/rɪˈdʒektɪŋ/", pos: "động từ (V-ing)", meaning: "từ chối, chối bỏ, bác bỏ", example: "It is not about rejecting technology completely." },
+            "fast-paced": { phonetic: "/ˌfɑːst ˈpeɪst/", pos: "tính từ (adj)", meaning: "có nhịp độ nhanh, hối hả", example: "Finding balance in a fast-paced society is essential." },
+            "pastimes": { phonetic: "/ˈpɑːstaɪmz/", pos: "danh từ số nhiều (n)", meaning: "các thú vui tiêu khiển, hoạt động giải trí", example: "Screen-free pastimes protect mental health." },
+            "rested": { phonetic: "/ˈrestɪd/", pos: "tính từ (adj)", meaning: "được nghỉ ngơi, khỏe khoắn", example: "Many people wake up not feeling rested." },
+            "escape": { phonetic: "/ɪˈskeɪp/", pos: "danh từ / động từ", meaning: "sự thoát ly, lối thoát khỏi", example: "A temporary escape from notifications helps the brain." },
+            "satisfaction": { phonetic: "/ˌsætɪsˈfækʃn/", pos: "danh từ (n)", meaning: "sự hài lòng, sự thỏa mãn", example: "People find great satisfaction in baking bread." }
+        };
+
+        let currentSpokenWord = "";
+
+        function initDictionaryFeature() {
+            const containers = document.querySelectorAll(".en-text-container");
+            containers.forEach(container => {
+                container.addEventListener("dblclick", handleWordDoubleClick);
+            });
+
+            // Đóng popup khi click ra ngoài
+            document.addEventListener("mousedown", (e) => {
+                const popup = document.getElementById("dictPopup");
+                if (!popup.contains(e.target)) {
+                    closeDictPopup();
+                }
+            });
+        }
+
+        async function handleWordDoubleClick(e) {
+            const selection = window.getSelection();
+            let selectedText = selection.toString().trim();
+            
+            // Lọc bỏ dấu câu ở đầu và cuối từ
+            selectedText = selectedText.replace(/^[^a-zA-Z-]+|[^a-zA-Z-]+$/g, "");
+            
+            if (!selectedText || selectedText.includes(" ") || selectedText.length < 2) {
+                return;
+            }
+
+            const lowerWord = selectedText.toLowerCase();
+            currentSpokenWord = selectedText;
+
+            const popup = document.getElementById("dictPopup");
+            const dictWordEl = document.getElementById("dictWord");
+            const dictPhoneticEl = document.getElementById("dictPhonetic");
+            const dictContentEl = document.getElementById("dictContent");
+
+            // Hiển thị trạng thái đang tải
+            dictWordEl.textContent = selectedText;
+            dictPhoneticEl.textContent = "";
+            dictContentEl.innerHTML = `
+                <div class="flex items-center gap-2 text-teal-700 py-3">
+                    <svg class="animate-spin h-4 w-4 text-teal-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Đang tra cứu từ điển Anh - Việt...</span>
+                </div>
+            `;
+
+            positionPopup(e.clientX, e.clientY);
+            popup.classList.remove("hidden");
+
+            // 1. Kiểm tra trong từ điển IELTS cục bộ trước (siêu nhanh và sát nghĩa bài đọc)
+            if (localIeltsDict[lowerWord]) {
+                const entry = localIeltsDict[lowerWord];
+                dictPhoneticEl.textContent = entry.phonetic;
+                dictContentEl.innerHTML = `
+                    <div class="inline-block px-2 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded text-xs font-semibold">
+                        ${entry.pos}
+                    </div>
+                    <div class="text-slate-900 font-semibold text-base leading-snug">
+                        ${entry.meaning}
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-xs text-slate-600 italic">
+                        <span class="font-semibold not-italic text-slate-500">Ngữ cảnh:</span> "${entry.example}"
+                    </div>
+                `;
+                return;
+            }
+
+            // 2. Nếu là từ phổ thông khác, kết hợp gọi API từ điển & dịch tự động sang Tiếng Việt
+            try {
+                const [dictRes, transRes] = await Promise.allSettled([
+                    fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(lowerWord)}`).then(r => r.ok ? r.json() : null),
+                    fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(lowerWord)}&langpair=en|vi`).then(r => r.ok ? r.json() : null)
+                ]);
+
+                let phonetic = "";
+                let pos = "";
+                let enDef = "";
+                let viMeaning = "";
+
+                if (dictRes.status === "fulfilled" && dictRes.value && dictRes.value[0]) {
+                    const data = dictRes.value[0];
+                    phonetic = data.phonetic || (data.phonetics?.find(p => p.text)?.text) || "";
+                    if (data.meanings && data.meanings[0]) {
+                        pos = data.meanings[0].partOfSpeech || "";
+                        enDef = data.meanings[0].definitions?.[0]?.definition || "";
+                    }
+                }
+
+                if (transRes.status === "fulfilled" && transRes.value?.responseData?.translatedText) {
+                    viMeaning = transRes.value.responseData.translatedText;
+                }
+
+                dictPhoneticEl.textContent = phonetic;
+
+                if (viMeaning || enDef) {
+                    dictContentEl.innerHTML = `
+                        ${pos ? `<span class="inline-block px-2 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded text-xs font-semibold">${pos}</span>` : ""}
+                        ${viMeaning ? `<div class="text-slate-900 font-bold text-base leading-snug capitalize">${viMeaning}</div>` : ""}
+                        ${enDef ? `<div class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100"><span class="font-semibold text-slate-700">Định nghĩa Anh-Anh:</span> ${enDef}</div>` : ""}
+                    `;
+                } else {
+                    dictContentEl.innerHTML = `<p class="text-slate-500 text-xs">Không tìm thấy định nghĩa cho từ "<strong>${selectedText}</strong>".</p>`;
+                }
+            } catch (err) {
+                dictContentEl.innerHTML = `<p class="text-rose-600 text-xs">Không thể kết nối máy chủ từ điển lúc này. Vui lòng thử lại.</p>`;
+            }
+        }
+
+        function positionPopup(clientX, clientY) {
+            const popup = document.getElementById("dictPopup");
+            const popupWidth = 340;
+            const popupHeight = 220;
+
+            let left = clientX - popupWidth / 2;
+            let top = clientY + 16;
+
+            // Giữ popup luôn nằm gọn trong màn hình (cả mobile lẫn desktop)
+            if (left < 12) left = 12;
+            if (left + popupWidth > window.innerWidth - 12) {
+                left = window.innerWidth - popupWidth - 12;
+            }
+            if (top + popupHeight > window.innerHeight - 12) {
+                top = clientY - popupHeight - 16;
+            }
+
+            popup.style.left = `${left}px`;
+            popup.style.top = `${Math.max(12, top)}px`;
+        }
+
+        function closeDictPopup() {
+            document.getElementById("dictPopup").classList.add("hidden");
+        }
+
+        function speakWord() {
+            if (!currentSpokenWord || !("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentSpokenWord);
+            utterance.lang = "en-US";
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+</html>
